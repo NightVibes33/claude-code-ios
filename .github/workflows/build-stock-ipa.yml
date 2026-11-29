@@ -1,0 +1,22 @@
+name: Build experimental stock iOS IPA
+on:
+  push:
+    branches: [ios-stock-runtime]
+    paths: ['ios/**', 'scripts/build-stock-ipa.sh', '.github/workflows/build-stock-ipa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install dpkg
+      - run: bash -n scripts/build-stock-ipa.sh
+      - run: bash scripts/build-stock-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClaudeCodeLocal-experimental-unsigned
+          path: dist/*.ipa
+          if-no-files-found: error
