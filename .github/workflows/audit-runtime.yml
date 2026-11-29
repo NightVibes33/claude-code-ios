@@ -1,0 +1,25 @@
+name: Inspect original iOS runtime
+on:
+  push:
+    branches: [ios-stock-runtime]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install package inspection tools
+        run: brew install dpkg
+      - name: Audit original package
+        shell: bash
+        run: bash scripts/audit-runtime.sh
+      - name: Upload audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-runtime-audit
+          path: audit-output/
+          if-no-files-found: error
